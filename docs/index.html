@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>uz-soliq-validators — Uzbekistan PINFL, INN, MXIK, MFO & Bank Account Checker</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --ok: #22c55e;
+      --err: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 2rem 1rem;
+      line-height: 1.5;
+    }
+    .container { max-width: 780px; margin: 0 auto; }
+    header { margin-bottom: 1.5rem; }
+    h1 { margin: 0 0 0.4rem; font-size: 1.75rem; }
+    p.subtitle { margin: 0; color: var(--muted); }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .grid { display: grid; gap: 1rem; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.1rem 1.25rem;
+    }
+    .card h2 { margin: 0 0 0.5rem; font-size: 1.05rem; }
+    .row { display: flex; gap: 0.6rem; flex-wrap: wrap; }
+    input {
+      flex: 1;
+      min-width: 220px;
+      background: #0f172a;
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 0.6rem 0.8rem;
+      font-size: 0.95rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    button {
+      background: var(--accent);
+      color: #082f49;
+      font-weight: 600;
+      border: none;
+      border-radius: 8px;
+      padding: 0.6rem 1rem;
+      cursor: pointer;
+    }
+    button.secondary {
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .result {
+      margin-top: 0.7rem;
+      font-size: 0.9rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      white-space: pre-wrap;
+    }
+    .ok { color: var(--ok); }
+    .err { color: var(--err); }
+    footer { margin-top: 1.5rem; color: var(--muted); font-size: 0.85rem; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>uz-soliq-validators</h1>
+      <p class="subtitle">
+        Online validator for Uzbekistan PINFL (JShShIR), INN (STIR), MXIK (IKPU), MFO, and 20-digit Bank Accounts ·
+        <a href="https://github.com/shaxzodxudoyberdiyev77-dot/uz-soliq-validators" target="_blank" rel="noopener">GitHub Repo</a>
+      </p>
+    </header>
+
+    <div class="grid">
+      <section class="card">
+        <h2>1. PINFL / JShShIR (14 digits — ICAO 7-3-1 Checksum)</h2>
+        <div class="row">
+          <input id="pinflInput" placeholder="e.g. 31505921010014" maxlength="18" />
+          <button onclick="checkPinfl()">Check</button>
+          <button class="secondary" onclick="fillDemo('pinflInput', '31505921010014', checkPinfl)">Sample</button>
+        </div>
+        <div id="pinflOut" class="result"></div>
+      </section>
+
+      <section class="card">
+        <h2>2. INN / STIR (9 digits format)</h2>
+        <div class="row">
+          <input id="innInput" placeholder="e.g. 300000001" maxlength="12" />
+          <button onclick="checkInn()">Check</button>
+          <button class="secondary" onclick="fillDemo('innInput', '300000001', checkInn)">Sample</button>
+        </div>
+        <div id="innOut" class="result"></div>
+      </section>
+
+      <section class="card">
+        <h2>3. MXIK / IKPU (17 digits)</h2>
+        <div class="row">
+          <input id="mxikInput" placeholder="e.g. 01234567890123456" maxlength="20" />
+          <button onclick="checkMxik()">Check</button>
+          <button class="secondary" onclick="fillDemo('mxikInput', '01234567890123456', checkMxik)">Sample</button>
+        </div>
+        <div id="mxikOut" class="result"></div>
+      </section>
+
+      <section class="card">
+        <h2>4. Bank Account (20 digits) &amp; MFO (5 digits)</h2>
+        <div class="row">
+          <input id="mfoInput" placeholder="MFO: 01018" maxlength="8" style="max-width: 160px;" />
+          <input id="accInput" placeholder="Account: 20208000100000001001" maxlength="24" />
+          <button onclick="checkBank()">Check</button>
+        </div>
+        <div id="bankOut" class="result"></div>
+      </section>
+    </div>
+
+    <footer>
+      All checks run 100% locally in your browser. Zero data is sent to any server.
+    </footer>
+  </div>
+
+  <script>
+    const PINFL_WEIGHTS = [7, 3, 1];
+    const CENTURY_GENDER = {
+      1: { century: 1800, gender: "male" },
+      2: { century: 1800, gender: "female" },
+      3: { century: 1900, gender: "male" },
+      4: { century: 1900, gender: "female" },
+      5: { century: 2000, gender: "male" },
+      6: { century: 2000, gender: "female" }
+    };
+
+    function norm(v) {
+      return String(v || "").trim().replace(/\s+/g, "");
+    }
+
+    function isValidDate(y, m, d) {
+      if (m < 1 || m > 12 || d < 1 || d > 31) return false;
+      const dt = new Date(Date.UTC(y, m - 1, d));
+      return dt.getUTCFullYear() === y && dt.getUTCMonth() === m - 1 && dt.getUTCDate() === d;
+    }
+
+    function parsePinfl(raw) {
+      const s = norm(raw);
+      if (!/^\d{14}$/.test(s)) return { valid: false, reason: "PINFL must contain exactly 14 digits." };
+      const meta = CENTURY_GENDER[Number(s[0])];
+      if (!meta) return { valid: false, reason: "First digit must be between 1 and 6." };
+      const d = Number(s.slice(1, 3)), m = Number(s.slice(3, 5)), y = meta.century + Number(s.slice(5, 7));
+      if (!isValidDate(y, m, d)) return { valid: false, reason: "Invalid birth date in PINFL." };
+      let sum = 0;
+      for (let i = 0; i < 13; i++) sum += Number(s[i]) * PINFL_WEIGHTS[i % 3];
+      if (Number(s[13]) !== sum % 10) return { valid: false, reason: "Invalid check digit (expected " + (sum % 10) + ")." };
+      return {
+        valid: true,
+        gender: meta.gender,
+        birthDate: y + "-" + String(m).padStart(2, "0") + "-" + String(d).padStart(2, "0"),
+        regionCode: s.slice(7, 10)
+      };
+    }
+
+    function show(id, ok, obj) {
+      const el = document.getElementById(id);
+      el.className = "result " + (ok ? "ok" : "err");
+      el.textContent = JSON.stringify(obj, null, 2);
+    }
+
+    function fillDemo(id, val, fn) {
+      document.getElementById(id).value = val;
+      fn();
+    }
+
+    function checkPinfl() {
+      const res = parsePinfl(document.getElementById("pinflInput").value);
+      show("pinflOut", res.valid, res);
+    }
+
+    function checkInn() {
+      const s = norm(document.getElementById("innInput").value);
+      const valid = /^\d{9}$/.test(s) && !/^(\d)\1{8}$/.test(s);
+      show("innOut", valid, valid
+        ? { valid: true, inn: s, note: "Format valid (9 digits)" }
+        : { valid: false, reason: "INN must be 9 digits and not all identical." });
+    }
+
+    function checkMxik() {
+      const s = norm(document.getElementById("mxikInput").value);
+      if (!/^\d{17}$/.test(s)) {
+        show("mxikOut", false, { valid: false, reason: "MXIK (IKPU) must contain exactly 17 digits." });
+        return;
+      }
+      show("mxikOut", true, {
+        valid: true,
+        group: s.slice(0, 3),
+        classCode: s.slice(3, 5),
+        position: s.slice(5, 7),
+        subposition: s.slice(7, 10),
+        brand: s.slice(10, 13),
+        attribute: s.slice(13, 17)
+      });
+    }
+
+    function checkBank() {
+      const mfo = norm(document.getElementById("mfoInput").value);
+      const acc = norm(document.getElementById("accInput").value);
+      const mfoOk = !mfo || (/^\d{5}$/.test(mfo) && mfo !== "00000");
+      const accOk = !acc || /^\d{20}$/.test(acc);
+      const ok = mfoOk && accOk && (mfo.length > 0 || acc.length > 0);
+      show("bankOut", ok, {
+        valid: ok,
+        mfo: mfo ? { value: mfo, valid: mfoOk } : undefined,
+        account: acc ? {
+          value: acc,
+          valid: accOk,
+          balanceAccount: accOk ? acc.slice(0, 5) : undefined,
+          currencyCode: accOk ? acc.slice(5, 8) : undefined
+        } : undefined
+      });
+    }
+  </script>
+</body>
+</html>
