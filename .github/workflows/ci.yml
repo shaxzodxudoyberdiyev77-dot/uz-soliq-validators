@@ -21,3 +21,7 @@ jobs:
           python-version: '3.12'
       - name: Run Python tests
         run: python -m unittest discover -s python -v
+      - name: Verify pip install from pyproject.toml
+        run: |
+          pip install --no-build-isolation .
+          python -c "from uz_soliq_validators import parse_pinfl; assert parse_pinfl('31505921010014')['valid']"
