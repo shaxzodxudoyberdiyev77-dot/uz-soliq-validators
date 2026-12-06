@@ -1,0 +1,26 @@
+{
+  "name": "uz-soliq-validators",
+  "version": "1.0.0",
+  "description": "Zero-dependency validators for Uzbekistan PINFL (JShShIR), INN (STIR), MXIK (IKPU), MFO, and 20-digit bank accounts (JS, Python, and 1C BSL).",
+  "type": "module",
+  "main": "./js/index.js",
+  "exports": {
+    ".": "./js/index.js"
+  },
+  "scripts": {
+    "test": "node --test ./js/test.js"
+  },
+  "keywords": [
+    "uzbekistan",
+    "pinfl",
+    "jshshir",
+    "inn",
+    "stir",
+    "mxik",
+    "ikpu",
+    "1c",
+    "bsl",
+    "validation"
+  ],
+  "license": "MIT"
+}
