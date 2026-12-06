@@ -15,6 +15,25 @@ Zero-dependency validation and parsing library for **Uzbekistan** tax and bankin
 
 ---
 
+## Quick Install
+
+- **Browser (no install):** Open https://shaxzodxudoyberdiyev77-dot.github.io/uz-soliq-validators/
+- **Node.js / JavaScript:**
+  ```bash
+  npm install git+https://github.com/shaxzodxudoyberdiyev77-dot/uz-soliq-validators.git
+  ```
+- **Python (`pip`):**
+  ```bash
+  pip install git+https://github.com/shaxzodxudoyberdiyev77-dot/uz-soliq-validators.git
+  ```
+- **1C:Enterprise 8.3 (`BSL`):** Download [`bsl/UzSoliqValidators.bsl`](bsl/UzSoliqValidators.bsl) directly:
+  ```powershell
+  irm https://raw.githubusercontent.com/shaxzodxudoyberdiyev77-dot/uz-soliq-validators/main/bsl/UzSoliqValidators.bsl -OutFile UzSoliqValidators.bsl
+  ```
+- **ZIP Archive:** Download from [Latest Release](https://github.com/shaxzodxudoyberdiyev77-dot/uz-soliq-validators/releases/latest)
+
+---
+
 ## Supported Identifiers
 
 | Identifier | Length | Validated Rules |
@@ -34,7 +53,7 @@ Zero-dependency validation and parsing library for **Uzbekistan** tax and bankin
 ### JavaScript (Node.js 18+)
 
 ```js
-import { parsePinfl, validateInn, parseMxik, parseBankAccount } from "./js/index.js";
+import { parsePinfl, validateInn, parseMxik, parseBankAccount } from "uz-soliq-validators";
 
 console.log(parsePinfl("31505921010014"));
 // { valid: true, gender: "male", birthDate: "1992-05-15", regionCode: "101" }
@@ -44,7 +63,7 @@ console.log(parseMxik("01234567890123456"));
 console.log(parseBankAccount("20208000100000001001"));
 ```
 
-Run tests:
+Run tests locally:
 
 ```bash
 npm test
@@ -53,14 +72,14 @@ npm test
 ### Python 3.9+
 
 ```python
-from python.uz_soliq_validators import parse_pinfl, validate_inn, parse_mxik
+from uz_soliq_validators import parse_pinfl, validate_inn, parse_mxik
 
 print(parse_pinfl("31505921010014"))
 print(validate_inn("300000001"))
 print(parse_mxik("01234567890123456"))
 ```
 
-Run tests:
+Run tests locally:
 
 ```bash
 python -m unittest discover -s python
@@ -68,7 +87,7 @@ python -m unittest discover -s python
 
 ### 1C:Enterprise 8.3 (BSL)
 
-Copy `bsl/UzSoliqValidators.bsl` into a common module (e.g. `ПроверкаРеквизитовУЗ`):
+Copy [`bsl/UzSoliqValidators.bsl`](bsl/UzSoliqValidators.bsl) into a Common Module (e.g. `ПроверкаРеквизитовУЗ`):
 
 ```bsl
 Результат = ПроверкаРеквизитовУЗ.РазобратьПИНФЛ("31505921010014");
