@@ -1,18 +1,31 @@
 # uz-soliq-validators
 
-Zero-dependency validation and parsing library for Uzbekistan tax and banking identifiers in **JavaScript (ESM)**, **Python**, and **1C:Enterprise 8.3 (BSL)**.
+[![CI](https://github.com/shaxzodxudoyberdiyev77-dot/uz-soliq-validators/actions/workflows/ci.yml/badge.svg)](https://github.com/shaxzodxudoyberdiyev77-dot/uz-soliq-validators/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+
+Zero-dependency validation and parsing library for **Uzbekistan** tax and banking identifiers in **JavaScript (ESM)**, **Python**, and **1C:Enterprise 8.3 (BSL)**.
+
+**Live Demo:** https://shaxzodxudoyberdiyev77-dot.github.io/uz-soliq-validators/
+
+---
+
+- **English:** Validate and parse Uzbekistan **PINFL (JShShIR)** (`7-3-1` checksum, birth date, gender), **INN (STIR)**, **MXIK (IKPU)**, **MFO**, and 20-digit **Bank Accounts**.
+- **Русский:** Проверка **ПИНФЛ (ЖШШИР)** по контрольной цифре (алгоритм ИКАО `7-3-1`, дата рождения и пол), **ИНН (СТИР)** 9 цифр, **МХИК (ИКПУ)** 17 цифр, **МФО** и 20-значного **расчетного счета** для **1С:Предприятие 8.3 (BSL)**, Python и JS.
+- **O'zbekcha:** O'zbekiston **PINFL (JShShIR)** nazorat raqamini tekshirish va tug'ilgan sana / jinsni ajratish, **STIR (INN)**, **MXIK (IKPU)**, **MFO** hamda 20 xonali **hisob raqam** validatorlari (**1C BSL**, JS, Python).
+
+---
 
 ## Supported Identifiers
 
 | Identifier | Length | Validated Rules |
 | --- | --- | --- |
-| **PINFL (JShShIR)** | 14 digits | Century & gender code (`1..6`), valid calendar DOB (incl. leap year), ICAO `7-3-1` mod-10 check digit |
-| **INN (STIR)** | 9 digits | Strict 9-digit format check, rejects uniform digits (`111111111`, `000000000`) *(see note below)* |
-| **MXIK (IKPU)** | 17 digits | Strict 17-digit format + segmentation (`group`, `class`, `position`, `subposition`, `brand`, `attribute`) |
-| **MFO** | 5 digits | Strict 5-digit bank branch code (`!= 00000`) |
-| **Bank Account** | 20 digits | Strict 20-digit format + parsing of balance account, currency code, control key, client code |
+| **PINFL (JShShIR / ПИНФЛ)** | 14 digits | Century & gender code (`1..6`), valid calendar DOB (incl. leap year), ICAO `7-3-1` mod-10 check digit |
+| **INN (STIR / ИНН)** | 9 digits | Strict 9-digit format check, rejects uniform digits (`111111111`, `000000000`) *(see note)* |
+| **MXIK (IKPU / МХИК)** | 17 digits | Strict 17-digit format + segmentation (`group`, `class`, `position`, `subposition`, `brand`, `attribute`) |
+| **MFO (МФО)** | 5 digits | Strict 5-digit bank branch code (`!= 00000`) |
+| **Bank Account (Р/С)** | 20 digits | Strict 20-digit format + parsing of balance account, currency code, control key, client code |
 
-> **Note on 9-digit INN (STIR):** The State Tax Committee of Uzbekistan does not publish a public offline check-digit formula for 9-digit corporate INNs, so `validateInn` enforces structural format validation while authoritative entity verification must be done via `my.soliq.uz` / `registr.stat.uz`.
+> **Note on 9-digit INN (STIR):** The State Tax Committee of Uzbekistan does not publish an offline check-digit formula for 9-digit corporate INNs, so `validateInn` enforces structural format validation while authoritative entity verification must be done via `my.soliq.uz` / `registr.stat.uz`.
 
 ---
 
